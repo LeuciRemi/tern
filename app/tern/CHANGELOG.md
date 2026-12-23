@@ -13,6 +13,12 @@ versions (`src/changelog.rs`).
 
 ## Unreleased
 
+### Added
+
+#### Plugins
+
+- `cx:pick` and `cx:prompt` can open like the command palette (`placement = "window"`)
+
 ## 1.0.3
 
 ### Added
