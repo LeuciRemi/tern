@@ -244,7 +244,7 @@ mod tests {
 	}
 
 	#[test]
-	fn a_question_placed_in_the_window_takes_the_palettes_place() {
+	fn a_question_placed_in_the_window_takes_the_palettes_place_and_arrival() {
 		let (_dir, vm, mut app) = setup("placement");
 		app.ui.set_viewport(1280.0, 800.0, 1.0);
 		app.render();
@@ -255,6 +255,14 @@ mod tests {
 			let node = app.ui.query_all(sel).expect("selector")[0];
 			let r = app.ui.rect(node).raw();
 			(r.x, r.y, r.w)
+		};
+		// Whether the question's dim or card is animating in.
+		let arriving = |app: &Tern| {
+			let effects = app.ui.animations();
+			["#pick", "#pick > .cmdk"].iter().any(|sel| {
+				let node = app.ui.query_all(sel).expect("selector")[0];
+				effects.iter().any(|effect| effect.node == node)
+			})
 		};
 		palette::open(&mut app);
 		let palette = card(&mut app, "#pal > .cmdk");
@@ -267,6 +275,7 @@ mod tests {
 			run::<()>(&vm, &mut app, code).expect(code);
 			let drawn = card(&mut app, "#pick > .cmdk");
 			assert_eq!(drawn == palette, window, "{code}: {drawn:?}, palette {palette:?}");
+			assert_eq!(arriving(&app), !window, "{code}: the arrival on its first frame");
 		}
 		picker::cancel(&mut app);
 		for code in [
